@@ -1,8 +1,21 @@
 import EventCard from "@/components/EventCard"
 import ExploreBtn from "@/components/ExploreBtn"
+import { posthogLogger } from "@/instrumentation"
+import { after } from "next/server"
 import { events } from "../lib/constants"
 
 const page = () => {
+  after(() => {
+    posthogLogger?.emit({
+      body: "Featured events page rendered",
+      severityText: "INFO",
+      attributes: {
+        event: "featured_events_rendered",
+        featured_event_count: events.length,
+      },
+    })
+  })
+
   return (
     <section>
       <h1 className="text-center">The Hub For Every Dev <br /> Event You Can&apos;t Miss</h1>
