@@ -176,6 +176,9 @@ const EventSchema = new Schema<IEvent>(
 // Enforce unique URL slugs at the database index level.
 EventSchema.index({ slug: 1 }, { unique: true });
 
+// Compound index for filtering/sorting events by date and attendance mode.
+EventSchema.index({ date: 1, mode: 1 });
+
 // Auto-generate slug on title changes and normalize date/time formats before saving.
 EventSchema.pre("save", function () {
   if (this.isModified("title") || this.isNew) {

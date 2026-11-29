@@ -44,6 +44,18 @@ const BookingSchema = new Schema<IBooking>(
 // Index eventId to speed up lookups of all bookings for a given event.
 BookingSchema.index({ eventId: 1 });
 
+// Compound index for listing an event's bookings ordered by most recent.
+BookingSchema.index({ eventId: 1, createdAt: -1 });
+
+// Index email for user booking lookups.
+BookingSchema.index({ email: 1 });
+
+// Prevent duplicate bookings for the same event and email address.
+BookingSchema.index(
+  { eventId: 1, email: 1 },
+  { unique: true, name: "uniq_event_email" }
+);
+
 // Ensure the referenced Event exists before persisting a booking.
 BookingSchema.pre("save", async function () {
   if (this.isModified("eventId") || this.isNew) {
